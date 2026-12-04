@@ -10,7 +10,7 @@ import {
   funcoesParecidas,
   normalizar
 } from '../funcoes';
-import { Search, Plus, X, Loader2, AlertCircle, AlertTriangle, Check, Briefcase, RotateCcw, ChevronDown } from 'lucide-react';
+import { Search, Plus, X, Loader2, AlertCircle, AlertTriangle, Check, Briefcase, RotateCcw, ChevronDown, Flame } from 'lucide-react';
 
 interface FuncaoPickerProps {
   user: User;
@@ -23,6 +23,7 @@ const FuncaoPicker: React.FC<FuncaoPickerProps> = ({ user, value, onSelect, clas
   const [open, setOpen] = useState(false);
   const [modo, setModo] = useState<'buscar' | 'criar'>('buscar');
   const [funcoes, setFuncoes] = useState<Funcao[]>([]);
+  const [maisUsadas, setMaisUsadas] = useState<{ id: number; nome: string; tipo_cargo: string; total: number }[]>([]);
   const [loading, setLoading] = useState(false);
   const [busca, setBusca] = useState('');
   const [novoNome, setNovoNome] = useState('');
@@ -35,7 +36,13 @@ const FuncaoPicker: React.FC<FuncaoPickerProps> = ({ user, value, onSelect, clas
     setLoading(true);
     setErro(null);
     try {
-      setFuncoes(await buscarFuncoes(false));
+      const [lista, top] = await Promise.all([
+        buscarFuncoes(false),
+        supabase.rpc('funcoes_mais_usadas', { limite: 3 })
+      ]);
+      setFuncoes(lista);
+      if (top.error) console.error('Erro ao buscar funções mais usadas:', top.error);
+      setMaisUsadas(top.data || []);
     } catch (e: any) {
       setErro('Não foi possível carregar as funções: ' + (e?.message || e));
     }
@@ -179,6 +186,27 @@ const FuncaoPicker: React.FC<FuncaoPickerProps> = ({ user, value, onSelect, clas
                     {loading ? 'Carregando...' : `${resultado.length} função(ões) encontrada(s)`}
                   </p>
                 </div>
+
+                {!busca.trim() && !loading && maisUsadas.length > 0 && (
+                  <div className="px-8 pt-4 shrink-0">
+                    <p className="text-[10px] font-black uppercase tracking-widest text-gray-400 mb-2 ml-1 flex items-center space-x-1.5">
+                      <Flame size={12} className="text-[#e31e24]" /><span>Mais usadas</span>
+                    </p>
+                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                      {maisUsadas.map(f => (
+                        <button
+                          type="button"
+                          key={f.id}
+                          onClick={() => escolher(f)}
+                          className="px-3 py-3 bg-black text-white hover:bg-[#e31e24] rounded-xl text-left transition-all"
+                        >
+                          <span className="block text-[11px] font-black leading-tight">{f.nome}</span>
+                          <span className="block text-[9px] font-bold text-[#41a900] mt-1 uppercase tracking-wider">{f.tipo_cargo}</span>
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                )}
 
                 <div className="flex-1 overflow-y-auto px-8 py-3 space-y-1.5 min-h-[120px]">
                   {loading ? (
