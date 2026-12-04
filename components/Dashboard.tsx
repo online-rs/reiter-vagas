@@ -6,7 +6,7 @@ import {
   Plus, LogOut, Clock, CheckCircle, AlertCircle, TrendingUp, 
   User as UserIcon, Eye, ShieldCheck, Users, Search as SearchIcon, 
   UserMinus, UserPlus, ChevronsUpDown, ArrowUp, ArrowDown, MapPin, XCircle, X, Hash, Map, Download, BarChart2, UserCircle, UserCheck, HelpCircle, Settings,
-  Snowflake, Flame, Lock, PieChart, ChevronUp, ChevronDown
+  Snowflake, Flame, Lock, PieChart, ChevronUp, ChevronDown, Briefcase
 } from 'lucide-react';
 import * as XLSX from 'xlsx';
 import NewVagaModal from './NewVagaModal';
@@ -21,11 +21,12 @@ interface DashboardProps {
   onNavigateToIndicators: () => void;
   onNavigateToAdminVagas?: () => void;
   onNavigateToMetrics?: () => void;
+  onNavigateToFuncoes?: () => void;
 }
 
 type SortKey = keyof Vaga | 'DAYS_OPEN';
 
-const Dashboard: React.FC<DashboardProps> = ({ user, onLogout, onNavigateToUsers, onNavigateToUnits, onNavigateToIndicators, onNavigateToAdminVagas, onNavigateToMetrics }) => {
+const Dashboard: React.FC<DashboardProps> = ({ user, onLogout, onNavigateToUsers, onNavigateToUnits, onNavigateToIndicators, onNavigateToAdminVagas, onNavigateToMetrics, onNavigateToFuncoes }) => {
   const [vagas, setVagas] = useState<Vaga[]>([]);
   const [loading, setLoading] = useState(true);
   const [isNewVagaModalOpen, setIsNewVagaModalOpen] = useState(false);
@@ -436,6 +437,13 @@ const Dashboard: React.FC<DashboardProps> = ({ user, onLogout, onNavigateToUsers
               >
                 <Map size={14} />
                 <span className="hidden sm:inline">Unidades</span>
+              </button>
+              <button 
+                onClick={onNavigateToFuncoes}
+                className="flex items-center space-x-1.5 bg-gray-800 hover:bg-gray-700 text-[#41a900] px-3 py-1.5 rounded-xl transition-all font-black text-[9px] uppercase tracking-wider border border-gray-700"
+              >
+                <Briefcase size={14} />
+                <span className="hidden sm:inline">Funções</span>
               </button>
               <button 
                 onClick={onNavigateToUsers}

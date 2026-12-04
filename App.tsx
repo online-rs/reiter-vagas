@@ -4,6 +4,7 @@ import Login from './components/Login';
 import Dashboard from './components/Dashboard';
 import UserManagement from './components/UserManagement';
 import UnitManagement from './components/UnitManagement';
+import FuncaoManagement from './components/FuncaoManagement';
 import Indicators from './components/Indicators';
 import AdminManagement from './components/AdminManagement';
 import Metrics from './components/Metrics';
@@ -13,7 +14,7 @@ import { supabase } from './supabase';
 const App: React.FC = () => {
   const [user, setUser] = useState<User | null>(null);
   const [initializing, setInitializing] = useState(true);
-  const [currentView, setCurrentView] = useState<'vagas' | 'usuarios' | 'unidades' | 'indicadores' | 'admin_vagas' | 'metricas'>('vagas');
+  const [currentView, setCurrentView] = useState<'vagas' | 'usuarios' | 'unidades' | 'indicadores' | 'admin_vagas' | 'metricas' | 'funcoes'>('vagas');
 
   useEffect(() => {
     const checkSession = async () => {
@@ -86,6 +87,8 @@ const App: React.FC = () => {
         return <UserManagement user={user} onBack={() => setCurrentView('vagas')} />;
       case 'unidades':
         return <UnitManagement user={user} onBack={() => setCurrentView('vagas')} />;
+      case 'funcoes':
+        return <FuncaoManagement user={user} onBack={() => setCurrentView('vagas')} />;
       case 'indicadores':
         return <Indicators user={user} onBack={() => setCurrentView('vagas')} />;
       case 'admin_vagas':
@@ -102,6 +105,7 @@ const App: React.FC = () => {
             onNavigateToIndicators={() => setCurrentView('indicadores')}
             onNavigateToAdminVagas={() => setCurrentView('admin_vagas')}
             onNavigateToMetrics={() => setCurrentView('metricas')}
+            onNavigateToFuncoes={() => setCurrentView('funcoes')}
           />
         );
     }
