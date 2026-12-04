@@ -2,6 +2,7 @@
 import React, { useState, useEffect } from 'react';
 import { supabase } from '../supabase';
 import { User } from '../types';
+import FuncaoPicker from './FuncaoPicker';
 import { X, Save, AlertCircle, Info, Briefcase, Loader2, MapPin, Users, Clock, ShieldCheck, UserMinus } from 'lucide-react';
 
 interface NewVagaModalProps {
@@ -64,6 +65,10 @@ const NewVagaModal: React.FC<NewVagaModalProps> = ({ user, onClose, onSuccess })
     e.preventDefault();
     if (!formData.UNIDADE) {
       setErrorMessage('Por favor, selecione uma unidade.');
+      return;
+    }
+    if (!formData.CARGO) {
+      setErrorMessage('Por favor, selecione a função (Nome do Cargo).');
       return;
     }
     
@@ -149,7 +154,12 @@ const NewVagaModal: React.FC<NewVagaModalProps> = ({ user, onClose, onSuccess })
                 </div>
                 <div>
                   <label className={labelClass}>Nome do Cargo</label>
-                  <input name="CARGO" value={formData.CARGO} onChange={handleChange} className={inputClass} placeholder="EX: Auxiliar de Depósito" required />
+                  <FuncaoPicker
+                    user={user}
+                    value={formData.CARGO}
+                    className={inputClass}
+                    onSelect={(f) => setFormData(prev => ({ ...prev, CARGO: f.nome, TIPO_CARGO: f.tipo_cargo }))}
+                  />
                 </div>
               </div>
             </div>
